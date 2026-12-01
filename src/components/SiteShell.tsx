@@ -24,7 +24,7 @@ export function Logo({ className }: { className?: string }) {
   );
 }
 
-export function SiteHeader({ showUserAccess = false }: { showUserAccess?: boolean }) {
+export function SiteHeader({ showUserAccess = true }: { showUserAccess?: boolean }) {
   const [open, setOpen] = useState(false);
   return (
     <header className="sticky top-0 z-40 backdrop-blur-xl bg-white/80 border-b border-border/60">
@@ -128,7 +128,7 @@ export function SiteFooter() {
   );
 }
 
-export function SiteShell({ children, className, showUserAccess = false }: { children: ReactNode; className?: string; showUserAccess?: boolean }) {
+export function SiteShell({ children, className, showUserAccess = true }: { children: ReactNode; className?: string; showUserAccess?: boolean }) {
   return (
     <div className={cn("min-h-screen bg-background flex flex-col", className)}>
       <SiteHeader showUserAccess={showUserAccess} />
