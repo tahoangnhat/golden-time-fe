@@ -145,7 +145,7 @@ function AboutPage() {
                 Từ thông tin tham khảo đến các tiện ích mua sắm, Golden Time đang từng bước xây dựng trải nghiệm khám phá trái cây trọn vẹn hơn.
               </p>
             </div>
-            <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:mt-16 lg:grid-cols-4">
+            <div className="mx-auto mt-12 grid max-w-5xl gap-4 sm:grid-cols-2 lg:mt-16 lg:grid-cols-3 lg:gap-6">
               {DISCOVERIES.map(({ icon: Icon, label, description }, index) => (
                 <article key={label} data-about-reveal style={{ transitionDelay: `${index * 90}ms` }} className="about-reveal group min-h-64 rounded-[2rem] bg-[#72a35e] p-6 text-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl sm:p-8">
                   <span className="grid h-16 w-16 place-items-center rounded-full bg-[#fff9e7] text-[#6b9558] transition-transform duration-300 group-hover:rotate-6 group-hover:scale-105"><Icon className="h-8 w-8" strokeWidth={2.2} /></span>
