@@ -492,7 +492,7 @@ export const api = {
   createBatch: (payload: BatchWritePayload) => request<ShopBatch>("/shop/batches", { method: "POST", body: JSON.stringify(payload) }),
   updateBatch: (batchCode: string, payload: BatchWritePayload) => request<ShopBatch>(`/shop/batches/${encodeURIComponent(batchCode)}`, { method: "PUT", body: JSON.stringify(payload) }),
   shopOverview: () => request<ShopOverview>("/shop/overview"),
-  submitBusinessApplication: (payload: { businessName: string; taxCode?: string; contactName: string; representativePhone: string; email: string; phone: string; address: string; pickupAddress: string; pickupProvinceName: string; pickupWardName: string; password: string; licenseFile: File; logoFile: File; latitude: number; longitude: number }) => {
+  submitBusinessApplication: (payload: { businessName: string; taxCode?: string; contactName: string; representativePhone: string; email: string; phone: string; address: string; pickupAddress?: string; pickupProvinceName?: string; pickupWardName?: string; password: string; licenseFile: File; logoFile: File; latitude: number; longitude: number }) => {
     const form = new FormData();
     form.set("businessName", payload.businessName);
     if (payload.taxCode) form.set("taxCode", payload.taxCode);
@@ -501,9 +501,9 @@ export const api = {
     form.set("email", payload.email);
     form.set("phone", payload.phone);
     form.set("address", payload.address);
-    form.set("pickupAddress", payload.pickupAddress);
-    form.set("pickupProvinceName", payload.pickupProvinceName);
-    form.set("pickupWardName", payload.pickupWardName);
+    if (payload.pickupAddress) form.set("pickupAddress", payload.pickupAddress);
+    if (payload.pickupProvinceName) form.set("pickupProvinceName", payload.pickupProvinceName);
+    if (payload.pickupWardName) form.set("pickupWardName", payload.pickupWardName);
     form.set("latitude", String(payload.latitude));
     form.set("longitude", String(payload.longitude));
     form.set("password", payload.password);

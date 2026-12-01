@@ -13,6 +13,7 @@ import {
   X,
   Search,
   Sprout,
+  MapPin,
 } from "lucide-react";
 import { api, logout, type ShopProfile } from "@/lib/api";
 import { BrandMark } from "@/components/BrandMark";
@@ -133,7 +134,22 @@ export function BusinessShell({
           )}
         </header>
 
-        <main className="px-4 lg:px-8 py-6">{children}</main>
+        <main className="px-4 lg:px-8 py-6">
+          {pathname === "/business/dashboard" && shop &&
+            (!shop.pickupAddress?.trim() || !shop.pickupProvinceName?.trim() || !shop.pickupWardName?.trim()) && (
+              <section role="status" className="mb-5 flex flex-col gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex items-start gap-3">
+                  <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-amber-700" />
+                  <div>
+                    <h2 className="font-bold text-amber-950">Hoàn tất địa chỉ lấy hàng GHN</h2>
+                    <p className="mt-1 text-sm text-amber-900">Nhập địa chỉ lấy hàng, tỉnh/thành và phường/xã trong hồ sơ doanh nghiệp để có thể tính phí giao hàng và tạo vận đơn.</p>
+                  </div>
+                </div>
+                <Link to="/business/profile" className="inline-flex shrink-0 items-center justify-center rounded-xl bg-amber-700 px-4 py-2 text-sm font-semibold text-white hover:bg-amber-800">Nhập địa chỉ GHN</Link>
+              </section>
+            )}
+          {children}
+        </main>
       </div>
     </div>
   );
