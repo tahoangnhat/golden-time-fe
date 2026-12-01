@@ -12,9 +12,8 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 
-// This stable Play URL will continue to work after the app moves from internal
-// testing to public release. During testing, only invited tester accounts can install it.
-export const ANDROID_APP_URL = "https://play.google.com/store/apps/details?id=vn.goldentime.customer";
+// Internal testing opt-in link. Only accounts added to the tester list can join.
+export const ANDROID_APP_URL = "https://play.google.com/apps/internaltest/4701558152546742160";
 export const IOS_APP_URL = "IOS_APP_URL";
 
 function isStoreUrl(url: string) {
@@ -82,7 +81,7 @@ export function DownloadAppDialog({
           </div>
           <DialogTitle className="text-xl font-bold tracking-tight">Tải ứng dụng Golden Time</DialogTitle>
           <DialogDescription className="max-w-sm text-sm leading-relaxed">
-            Chọn Google Play để mở trang tải ứng dụng Golden Time trên Android.
+            Chọn Google Play để tham gia thử nghiệm nội bộ và cài Golden Time trên Android.
           </DialogDescription>
         </DialogHeader>
 
