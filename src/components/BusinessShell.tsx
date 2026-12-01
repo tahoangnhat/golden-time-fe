@@ -8,7 +8,6 @@ import {
   Boxes,
   Star,
   Store,
-  LifeBuoy,
   LogOut,
   Menu,
   X,
@@ -28,7 +27,6 @@ const NAV = [
   { to: "/business/farms", label: "Nông trại", icon: Sprout },
   { to: "/business/reviews", label: "Đánh giá sản phẩm", icon: Star },
   { to: "/business/profile", label: "Hồ sơ doanh nghiệp", icon: Store },
-  { to: "/business/support", label: "Hỗ trợ", icon: LifeBuoy },
 ];
 
 export function BusinessShell({

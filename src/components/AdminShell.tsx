@@ -11,7 +11,6 @@ import {
   ScanLine,
   Sprout,
   BarChart3,
-  Settings,
   FileText,
   LogOut,
   Menu,
@@ -35,7 +34,6 @@ export const ADMIN_NAV = [
   { to: "/admin/farms", label: "Nông trại", icon: Sprout },
   { to: "/admin/articles", label: "Bài viết", icon: FileText },
   { to: "/admin/reports", label: "Báo cáo", icon: BarChart3 },
-  { to: "/admin/settings", label: "Cài đặt", icon: Settings },
 ];
 
 export function AdminShell({
