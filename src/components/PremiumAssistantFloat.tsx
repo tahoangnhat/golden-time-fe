@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { Bot, Crown, LoaderCircle, Send, ShieldCheck, Sparkles, X } from "lucide-react";
 import { api, hasAuth, type PremiumChatTurn, type PremiumHealthProfile } from "@/lib/api";
@@ -57,11 +57,11 @@ export function PremiumAssistantFloat({ bottomNavVisible = true }: { bottomNavVi
           setProfile(null);
           setRecommendedProductIds([]);
           setMessages([]);
-          setAiConsent(false);
           setDraft("");
           setError("");
           setSafetyNote("");
         }
+        setAiConsent(readPremiumAssistantSession().aiConsent);
         setAvailable(status.premiumActive);
         setGeminiConfigured(status.geminiConfigured);
       }).catch(() => {
@@ -127,12 +127,12 @@ export function PremiumAssistantFloat({ bottomNavVisible = true }: { bottomNavVi
     try {
       const result = await api.premiumChat({
         profile,
-        history: priorMessages.slice(-12),
+        history: priorMessages.slice(-12).map(({ role, content }) => ({ role, content })),
         message,
         consentToAi: true,
         recommendedProductIds,
       });
-      const assistantTurn: PremiumChatTurn = { role: "assistant", content: result.answer };
+      const assistantTurn: PremiumChatTurn = { role: "assistant", content: result.answer, productLinks: result.productLinks ?? [] };
       setMessages((current) => [...current, assistantTurn]);
       appendPremiumAssistantMessage(assistantTurn);
       setSafetyNote(result.safetyNote);
@@ -179,19 +179,19 @@ export function PremiumAssistantFloat({ bottomNavVisible = true }: { bottomNavVi
             <button type="button" onClick={() => setOpen(false)} aria-label="Đóng chat" className="grid h-9 w-9 place-items-center rounded-full text-muted-foreground hover:bg-muted"><X className="h-4 w-4" /></button>
           </header>
 
-          <div className="shrink-0 border-b border-border px-4 py-3">
+          {!aiConsent && <div className="shrink-0 border-b border-border px-4 py-3">
             {!geminiConfigured && <p role="status" className="mb-2 rounded-xl border border-amber-200 bg-amber-50 p-2.5 text-[11px] leading-4 text-amber-900">Gemini API chưa được cấu hình trên máy chủ.</p>}
             <label className="flex items-start gap-2 text-[10px] leading-4 text-muted-foreground">
-              <input type="checkbox" checked={aiConsent} disabled={!geminiConfigured} onChange={(event) => updateConsent(event.target.checked)} className="mt-0.5 accent-green-700" />
-              <span>{aiConsent ? "Đã đồng ý gửi thông tin sức khỏe đã nhập và nội dung chat tới Gemini. Bỏ chọn để dừng gửi tin nhắn tiếp theo." : "Đồng ý gửi các trường sức khỏe đã nhập, câu hỏi và vài lượt chat gần nhất tới Gemini. Không gửi tên, email hoặc ID tài khoản."}</span>
+              <input type="checkbox" checked={false} disabled={!geminiConfigured} onChange={(event) => updateConsent(event.target.checked)} className="mt-0.5 accent-green-700" />
+              <span>Đồng ý gửi các trường sức khỏe đã nhập, câu hỏi và vài lượt chat gần nhất tới Gemini. Không gửi tên, email hoặc ID tài khoản.</span>
             </label>
             <div className="mt-2 flex items-start gap-1.5 text-[10px] leading-4 text-muted-foreground"><ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" />Chat chỉ giữ trong phiên hiện tại, không lưu thành lịch sử tài khoản.</div>
-          </div>
+          </div>}
 
           <div className="min-h-0 flex-1 space-y-3 overflow-y-auto bg-cream/40 px-4 py-4">
             {profileLoading && <p className="inline-flex items-center gap-2 rounded-2xl bg-white px-3 py-2.5 text-xs text-muted-foreground"><LoaderCircle className="h-4 w-4 animate-spin" /> Đang tải hồ sơ…</p>}
             {aiConsent && messages.length === 0 && !profileLoading && <div className="max-w-[95%] rounded-2xl rounded-tl-md border border-border bg-white p-3 text-xs leading-5 shadow-sm"><p className="font-bold">Xin chào! Bạn muốn hỏi gì về trái cây?</p><p className="mt-1 text-muted-foreground">Bạn có thể chọn câu hỏi gợi ý hoặc nhập câu hỏi bên dưới.</p><div className="mt-3 flex flex-wrap gap-2">{starterPrompts.map((prompt) => <button key={prompt} type="button" onClick={() => setDraft(prompt)} className="rounded-full border border-border bg-cream px-2.5 py-1.5 text-[10px] font-semibold">{prompt}</button>)}</div></div>}
-            {messages.map((turn, index) => <div key={`${index}-${turn.role}`} className={`max-w-[90%] whitespace-pre-wrap rounded-2xl px-3 py-2.5 text-xs leading-5 shadow-sm ${turn.role === "user" ? "ml-auto rounded-br-md gt-gradient text-white" : "rounded-tl-md border border-border bg-white text-foreground"}`}>{turn.content}</div>)}
+            {messages.map((turn, index) => <div key={`${index}-${turn.role}`} className={`max-w-[90%] whitespace-pre-wrap rounded-2xl px-3 py-2.5 text-xs leading-5 shadow-sm ${turn.role === "user" ? "ml-auto rounded-br-md gt-gradient text-white" : "rounded-tl-md border border-border bg-white text-foreground"}`}>{renderMessageContent(turn)}</div>)}
             {busy && <p className="inline-flex items-center gap-2 rounded-2xl rounded-tl-md border border-border bg-white px-3 py-2.5 text-xs text-muted-foreground"><LoaderCircle className="h-3.5 w-3.5 animate-spin" /> Gemini đang trả lời…</p>}
             {error && <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-3 py-2.5 text-xs leading-5 text-red-700">{error}</p>}
             {safetyNote && <p className="text-[10px] leading-4 text-muted-foreground">{safetyNote}</p>}
@@ -211,4 +211,40 @@ export function PremiumAssistantFloat({ bottomNavVisible = true }: { bottomNavVi
       </button>}
     </>
   );
+}
+
+function renderMessageContent(turn: PremiumChatTurn) {
+  if (turn.role !== "assistant" || !turn.productLinks?.length) return turn.content;
+
+  const normalized = turn.content.toLocaleLowerCase();
+  const matches: { start: number; end: number; link: NonNullable<PremiumChatTurn["productLinks"]>[number] }[] = [];
+  for (const link of turn.productLinks) {
+    const name = link.displayName.trim();
+    if (!name) continue;
+    const needle = name.toLocaleLowerCase();
+    let from = 0;
+    while (from < normalized.length) {
+      const start = normalized.indexOf(needle, from);
+      if (start < 0) break;
+      const end = start + name.length;
+      const nearbyText = normalized.slice(start, Math.min(normalized.length, end + 100));
+      const nearbyLinks = turn.productLinks.filter((candidate) => candidate.displayName === name && nearbyText.includes(candidate.shopName.toLocaleLowerCase()));
+      const selectedLink = nearbyLinks[0] ?? turn.productLinks.find((candidate) => candidate.displayName === name) ?? link;
+      matches.push({ start, end, link: selectedLink });
+      from = end;
+    }
+  }
+
+  matches.sort((a, b) => a.start - b.start || b.end - a.end);
+  const parts: ReactNode[] = [];
+  let cursor = 0;
+  for (const [index, match] of matches.entries()) {
+    if (match.start < cursor) continue;
+    if (match.start > cursor) parts.push(turn.content.slice(cursor, match.start));
+    parts.push(<Link key={`${match.link.productId}-${index}`} to="/shop/$productId" params={{ productId: String(match.link.productId) }} className="font-semibold text-primary underline underline-offset-2">{turn.content.slice(match.start, match.end)}</Link>);
+    cursor = match.end;
+  }
+  if (cursor === 0) return turn.content;
+  if (cursor < turn.content.length) parts.push(turn.content.slice(cursor));
+  return parts;
 }

@@ -18,12 +18,24 @@ let session: PremiumAssistantSession = {
   aiConsent: false,
 };
 
+function consentStorageKey(ownerId: number) {
+  return `golden-time-premium-ai-consent:${ownerId}`;
+}
+
+function readStoredConsent(ownerId: number): boolean {
+  try {
+    return window.localStorage.getItem(consentStorageKey(ownerId)) === "true";
+  } catch {
+    return false;
+  }
+}
+
 export function bindPremiumAssistantOwner(ownerId: number): boolean {
   if (session.ownerId !== null && session.ownerId !== ownerId) {
-    session = { ownerId, messages: [], profile: null, recommendedProductIds: [], aiConsent: false };
+    session = { ownerId, messages: [], profile: null, recommendedProductIds: [], aiConsent: readStoredConsent(ownerId) };
     return true;
   }
-  session = { ...session, ownerId };
+  session = { ...session, ownerId, aiConsent: readStoredConsent(ownerId) };
   return false;
 }
 
@@ -41,6 +53,12 @@ export function setPremiumAssistantContext(profile: PremiumHealthProfile, recomm
 
 export function setPremiumAssistantConsent(aiConsent: boolean) {
   session = { ...session, aiConsent };
+  if (session.ownerId === null) return;
+  try {
+    window.localStorage.setItem(consentStorageKey(session.ownerId), String(aiConsent));
+  } catch {
+    // Keep the in-memory consent for this visit if browser storage is unavailable.
+  }
 }
 
 export function appendPremiumAssistantMessage(message: PremiumChatTurn) {

@@ -57,8 +57,9 @@ export type PremiumRecommendation = {
 export type PremiumRecommendationResponse = {
   recommendations: PremiumRecommendation[]; aiEnhanced: boolean; message: string; safetyNote: string;
 };
-export type PremiumChatTurn = { role: "user" | "assistant"; content: string };
-export type PremiumChatResponse = { answer: string; safetyNote: string };
+export type PremiumChatProductLink = { productId: number; displayName: string; shopName: string };
+export type PremiumChatTurn = { role: "user" | "assistant"; content: string; productLinks?: PremiumChatProductLink[] };
+export type PremiumChatResponse = { answer: string; safetyNote: string; productLinks: PremiumChatProductLink[] };
 export type GhnAddress = { id: number; name: string };
 export type GhnShippingQuote = { shippingFee: number; expectedDeliveryAt?: string | null };
 export type NearbyChainShop = { id: string; name: string; address?: string | null; latitude: number; longitude: number };
